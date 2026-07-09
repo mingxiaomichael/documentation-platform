@@ -12,6 +12,7 @@ import com.company.docs.exception.InvalidSearchCriteriaException;
 import com.company.docs.mapper.DocumentMapper;
 import com.company.docs.repository.DocumentRepository;
 import com.company.docs.repository.DocumentSpecifications;
+import com.company.docs.search.service.DocumentChunkService;
 import java.util.UUID;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -29,15 +30,22 @@ public class DocumentService {
 
     private final DocumentRepository documentRepository;
     private final DocumentMapper documentMapper;
+    private final DocumentChunkService documentChunkService;
 
-    public DocumentService(DocumentRepository documentRepository, DocumentMapper documentMapper) {
+    public DocumentService(
+            DocumentRepository documentRepository,
+            DocumentMapper documentMapper,
+            DocumentChunkService documentChunkService
+    ) {
         this.documentRepository = documentRepository;
         this.documentMapper = documentMapper;
+        this.documentChunkService = documentChunkService;
     }
 
     @Transactional
     public UUID createDocument(CreateDocumentRequest request) {
         Document saved = documentRepository.save(documentMapper.toEntity(request));
+        documentChunkService.rebuildChunks(saved.getId());
         return saved.getId();
     }
 
@@ -49,12 +57,15 @@ public class DocumentService {
     public DocumentResponse updateDocument(UUID id, UpdateDocumentRequest request) {
         Document document = findDocument(id);
         documentMapper.updateEntity(document, request);
-        return documentMapper.toResponse(documentRepository.saveAndFlush(document));
+        Document saved = documentRepository.saveAndFlush(document);
+        documentChunkService.rebuildChunks(saved.getId());
+        return documentMapper.toResponse(saved);
     }
 
     @Transactional
     public void deleteDocument(UUID id) {
         Document document = findDocument(id);
+        documentChunkService.deleteChunksByDocumentId(id);
         documentRepository.delete(document);
     }
 

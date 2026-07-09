@@ -23,6 +23,42 @@ type Document {
   updatedAt: String!
 }
 
+type SemanticSearchResult {
+  documentId: ID!
+  chunkId: ID!
+  chunkIndex: Int!
+  title: String!
+  content: String!
+  docType: String
+  similarity: Float!
+  keywordScore: Float!
+  finalScore: Float!
+}
+
+input SemanticSearchInput {
+  query: String!
+  docType: String
+  topK: Int
+}
+
+type Citation {
+  documentId: ID!
+  chunkId: ID!
+  title: String!
+  chunkIndex: Int!
+}
+
+type RagAnswer {
+  answer: String!
+  citations: [Citation!]!
+}
+
+input RagAnswerInput {
+  question: String!
+  docType: String
+  topK: Int
+}
+
 input CreateDocumentInput {
   title: String!
   docType: DocumentType!
@@ -49,6 +85,9 @@ type Query {
     page: Int = 0,
     size: Int = 20
   ): [Document!]!
+  semanticSearch(input: SemanticSearchInput!): [SemanticSearchResult!]!
+  hybridSearch(input: SemanticSearchInput!): [SemanticSearchResult!]!
+  askDocumentBot(input: RagAnswerInput!): RagAnswer!
 }
 
 type Mutation {

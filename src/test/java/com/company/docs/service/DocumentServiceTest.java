@@ -17,6 +17,7 @@ import com.company.docs.exception.InvalidPaginationException;
 import com.company.docs.exception.InvalidSearchCriteriaException;
 import com.company.docs.mapper.DocumentMapper;
 import com.company.docs.repository.DocumentRepository;
+import com.company.docs.search.service.DocumentChunkService;
 import java.time.LocalDateTime;
 import java.util.Optional;
 import java.util.UUID;
@@ -34,6 +35,9 @@ class DocumentServiceTest {
 
     @Mock
     private DocumentMapper documentMapper;
+
+    @Mock
+    private DocumentChunkService documentChunkService;
 
     @InjectMocks
     private DocumentService documentService;
@@ -57,6 +61,7 @@ class DocumentServiceTest {
         UUID result = documentService.createDocument(request);
 
         assertThat(result).isEqualTo(id);
+        verify(documentChunkService).rebuildChunks(id);
     }
 
     @Test
@@ -77,6 +82,7 @@ class DocumentServiceTest {
 
         documentService.deleteDocument(id);
 
+        verify(documentChunkService).deleteChunksByDocumentId(id);
         verify(documentRepository).delete(document);
     }
 
@@ -111,6 +117,7 @@ class DocumentServiceTest {
         assertThat(result).isEqualTo(response);
         verify(documentMapper).updateEntity(document, request);
         verify(documentRepository).saveAndFlush(document);
+        verify(documentChunkService).rebuildChunks(id);
     }
 
     @Test

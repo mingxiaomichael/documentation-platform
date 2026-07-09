@@ -33,3 +33,25 @@ management:
 springdoc:
   swagger-ui:
     path: /swagger-ui.html
+
+embedding:
+  provider: ${EMBEDDING_PROVIDER:fake}
+  model: ${EMBEDDING_MODEL:text-embedding-3-small}
+  dimension: ${EMBEDDING_DIMENSION:1536}
+  api-key: ${OPENAI_API_KEY:}
+
+chunking:
+  chunk-size: ${CHUNKING_SIZE:3000}
+  overlap-size: ${CHUNKING_OVERLAP_SIZE:500}
+
+search:
+  hybrid:
+    keyword-weight: ${HYBRID_KEYWORD_WEIGHT:0.4}
+    semantic-weight: ${HYBRID_SEMANTIC_WEIGHT:0.6}
+
+rag:
+  top-k: ${RAG_TOP_K:5}
+  max-context-length: ${RAG_MAX_CONTEXT_LENGTH:12000}
+  llm-provider: ${RAG_LLM_PROVIDER:fake}
+  llm-model: ${RAG_LLM_MODEL:gpt-4.1-mini}
+  api-key: ${OPENAI_API_KEY:}

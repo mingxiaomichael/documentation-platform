@@ -33,7 +33,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 class DocumentApiIntegrationTest {
 
     @Container
-    static final PostgreSQLContainer<?> POSTGRES = new PostgreSQLContainer<>("postgres:16-alpine")
+    static final PostgreSQLContainer<?> POSTGRES = new PostgreSQLContainer<>("pgvector/pgvector:pg16")
             .withDatabaseName("documentation_platform")
             .withUsername("docs")
             .withPassword("docs");
