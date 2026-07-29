@@ -32,7 +32,7 @@ public class KeywordSearchService {
                 FROM document_chunks
                 WHERE to_tsvector('english', coalesce(title, '') || ' ' || coalesce(content, ''))
                       @@ plainto_tsquery('english', ?)
-                  AND (? IS NULL OR doc_type = ?)
+                  AND (CAST(? AS varchar) IS NULL OR doc_type = ?)
                 ORDER BY keyword_score DESC
                 LIMIT ?
                 """;

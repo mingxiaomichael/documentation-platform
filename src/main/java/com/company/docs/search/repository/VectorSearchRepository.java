@@ -29,7 +29,7 @@ public class VectorSearchRepository {
                   1 - (embedding <=> CAST(? AS vector)) AS similarity
                 FROM document_chunks
                 WHERE embedding IS NOT NULL
-                  AND (? IS NULL OR doc_type = ?)
+                  AND (CAST(? AS varchar) IS NULL OR doc_type = ?)
                 ORDER BY embedding <=> CAST(? AS vector)
                 LIMIT ?
                 """;
