@@ -40,6 +40,45 @@ class DocumentChunkServiceTest {
         assertThat(chunks.get(1).getContent()).startsWith("hij");
     }
 
+    @Test
+    void startsOverlappingChunkAtWordBoundaryWhenPossible() {
+        ChunkingProperties properties = new ChunkingProperties();
+        properties.setChunkSize(18);
+        properties.setOverlapSize(6);
+        DocumentChunkService service = new DocumentChunkService(
+                org.mockito.Mockito.mock(DocumentRepository.class),
+                org.mockito.Mockito.mock(DocumentChunkRepository.class),
+                org.mockito.Mockito.mock(VectorSearchRepository.class),
+                new FakeEmbeddingService(8),
+                properties
+        );
+
+        List<DocumentChunk> chunks = service.chunkDocument(document("alpha beta gamma delta epsilon zeta"));
+
+        assertThat(chunks).hasSizeGreaterThan(1);
+        assertThat(chunks.get(1).getContent()).startsWith("gamma");
+    }
+
+    @Test
+    void endsChunkAtQuestionOrExclamationSentenceBoundary() {
+        ChunkingProperties properties = new ChunkingProperties();
+        properties.setChunkSize(28);
+        properties.setOverlapSize(5);
+        DocumentChunkService service = new DocumentChunkService(
+                org.mockito.Mockito.mock(DocumentRepository.class),
+                org.mockito.Mockito.mock(DocumentChunkRepository.class),
+                org.mockito.Mockito.mock(VectorSearchRepository.class),
+                new FakeEmbeddingService(8),
+                properties
+        );
+
+        List<DocumentChunk> questionChunks = service.chunkDocument(document("How do we deploy APIs? Follow the release checklist."));
+        List<DocumentChunk> exclamationChunks = service.chunkDocument(document("Deploy succeeded! Verify metrics after rollout."));
+
+        assertThat(questionChunks.get(0).getContent()).isEqualTo("How do we deploy APIs?");
+        assertThat(exclamationChunks.get(0).getContent()).isEqualTo("Deploy succeeded!");
+    }
+
     private Document document(String content) {
         Document document = new Document();
         document.setId(UUID.randomUUID());

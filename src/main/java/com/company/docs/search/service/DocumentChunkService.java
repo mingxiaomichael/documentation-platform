@@ -61,7 +61,7 @@ public class DocumentChunkService {
             if (end >= content.length()) {
                 break;
             }
-            start = Math.max(end - overlapSize, start + 1);
+            start = chooseNaturalStart(content, start, Math.max(end - overlapSize, start + 1));
             index++;
         }
         return chunks;
@@ -114,10 +114,58 @@ public class DocumentChunkService {
         if (paragraph > searchFrom) {
             return paragraph;
         }
-        int sentence = Math.max(content.lastIndexOf(". ", end), content.lastIndexOf("\n", end));
+        int sentence = Math.max(lastSentenceBoundary(content, end), content.lastIndexOf("\n", end));
         if (sentence > searchFrom) {
             return sentence + 1;
         }
         return end;
+    }
+
+    private int lastSentenceBoundary(String content, int end) {
+        int period = content.lastIndexOf(". ", end);
+        int question = content.lastIndexOf("? ", end);
+        int exclamation = content.lastIndexOf("! ", end);
+        return Math.max(period, Math.max(question, exclamation));
+    }
+
+    private int chooseNaturalStart(String content, int previousStart, int rawStart) {
+        int start = Math.max(rawStart, previousStart + 1);
+        if (start >= content.length()) {
+            return content.length();
+        }
+        if (isWordBoundary(content, start)) {
+            return skipWhitespace(content, start);
+        }
+
+        int searchFrom = Math.max(previousStart + 1, start - 100);
+        for (int i = start; i > searchFrom; i--) {
+            if (isWordBoundary(content, i)) {
+                return skipWhitespace(content, i);
+            }
+        }
+
+        int searchTo = Math.min(content.length(), start + 100);
+        for (int i = start + 1; i < searchTo; i++) {
+            if (isWordBoundary(content, i)) {
+                return skipWhitespace(content, i);
+            }
+        }
+
+        return start;
+    }
+
+    private boolean isWordBoundary(String content, int index) {
+        return index <= 0
+                || index >= content.length()
+                || Character.isWhitespace(content.charAt(index - 1))
+                || Character.isWhitespace(content.charAt(index));
+    }
+
+    private int skipWhitespace(String content, int index) {
+        int result = index;
+        while (result < content.length() && Character.isWhitespace(content.charAt(result))) {
+            result++;
+        }
+        return result;
     }
 }
