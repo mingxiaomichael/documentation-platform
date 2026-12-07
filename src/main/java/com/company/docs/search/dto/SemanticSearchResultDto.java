@@ -8,7 +8,10 @@ public record SemanticSearchResultDto(
         Integer chunkIndex,
         String title,
         String content,
-        String docType,
+        UUID spaceId,
+        String spaceName,
+        UUID categoryId,
+        String categoryName,
         double similarity,
         double keywordScore,
         double finalScore
