@@ -29,6 +29,12 @@ public class DocumentChunk {
     @Column(name = "document_id", nullable = false)
     private UUID documentId;
 
+    @Column(name = "space_id", nullable = false)
+    private UUID spaceId;
+
+    @Column(name = "category_id", nullable = false)
+    private UUID categoryId;
+
     @Column(name = "chunk_index", nullable = false)
     private Integer chunkIndex;
 
@@ -38,8 +44,11 @@ public class DocumentChunk {
     @Column(nullable = false, columnDefinition = "TEXT")
     private String content;
 
-    @Column(name = "doc_type", nullable = false, length = 50)
-    private String docType;
+    @Column(name = "space_name", nullable = false, length = 255)
+    private String spaceName;
+
+    @Column(name = "category_name", nullable = false, length = 255)
+    private String categoryName;
 
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
@@ -75,6 +84,22 @@ public class DocumentChunk {
         this.documentId = documentId;
     }
 
+    public UUID getSpaceId() {
+        return spaceId;
+    }
+
+    public void setSpaceId(UUID spaceId) {
+        this.spaceId = spaceId;
+    }
+
+    public UUID getCategoryId() {
+        return categoryId;
+    }
+
+    public void setCategoryId(UUID categoryId) {
+        this.categoryId = categoryId;
+    }
+
     public Integer getChunkIndex() {
         return chunkIndex;
     }
@@ -99,12 +124,20 @@ public class DocumentChunk {
         this.content = content;
     }
 
-    public String getDocType() {
-        return docType;
+    public String getSpaceName() {
+        return spaceName;
     }
 
-    public void setDocType(String docType) {
-        this.docType = docType;
+    public void setSpaceName(String spaceName) {
+        this.spaceName = spaceName;
+    }
+
+    public String getCategoryName() {
+        return categoryName;
+    }
+
+    public void setCategoryName(String categoryName) {
+        this.categoryName = categoryName;
     }
 
     public LocalDateTime getCreatedAt() {

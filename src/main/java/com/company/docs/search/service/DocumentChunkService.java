@@ -98,10 +98,13 @@ public class DocumentChunkService {
     private DocumentChunk toChunk(Document document, int index, String content) {
         DocumentChunk chunk = new DocumentChunk();
         chunk.setDocumentId(document.getId());
+        chunk.setSpaceId(document.getCategory().getSpace().getId());
+        chunk.setCategoryId(document.getCategory().getId());
         chunk.setChunkIndex(index);
         chunk.setTitle(document.getTitle());
         chunk.setContent(content);
-        chunk.setDocType(document.getDocType().name());
+        chunk.setSpaceName(document.getCategory().getSpace().getName());
+        chunk.setCategoryName(document.getCategory().getName());
         return chunk;
     }
 
