@@ -5,7 +5,6 @@ import com.company.docs.dto.DocumentIdResponse;
 import com.company.docs.dto.DocumentResponse;
 import com.company.docs.dto.UpdateDocumentRequest;
 import com.company.docs.entity.DocumentStatus;
-import com.company.docs.entity.DocumentType;
 import com.company.docs.service.DocumentService;
 import jakarta.validation.Valid;
 import java.net.URI;
@@ -69,13 +68,14 @@ public class DocumentController {
     @GetMapping("/search")
     public ResponseEntity<Page<DocumentResponse>> searchDocuments(
             @RequestParam(required = false) String keyword,
-            @RequestParam(required = false) DocumentType docType,
+            @RequestParam(required = false) UUID spaceId,
+            @RequestParam(required = false) UUID categoryId,
             @RequestParam(required = false) DocumentStatus status,
             @RequestParam(required = false) String author,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size
     ) {
-        return toPageResponse(documentService.searchDocuments(keyword, docType, status, author, page, size));
+        return toPageResponse(documentService.searchDocuments(keyword, spaceId, categoryId, status, author, page, size));
     }
 
     private ResponseEntity<Page<DocumentResponse>> toPageResponse(Page<DocumentResponse> documents) {

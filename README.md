@@ -8,10 +8,12 @@ Implemented for V1:
 
 - PostgreSQL schema managed by Flyway
 - REST APIs under `/api/documents`
+- REST APIs under `/api/spaces` and `/api/categories`
 - GraphQL APIs under `/graphql`
 - Document CRUD operations
 - Case-insensitive keyword search across title and content
-- Filters for document type, status, and author
+- Data-driven document taxonomy: `Space -> Category -> Document -> DocumentChunk`
+- Filters for space, category, status, and author
 - Pagination and `createdAt` descending sorting
 - Validation, global REST exception handling, Actuator health, and Swagger UI
 - Semantic search and RAG foundation with pgvector-backed chunks, fake local providers, OpenAI provider hooks, REST APIs, GraphQL APIs, and re-index endpoints
@@ -112,7 +114,7 @@ Example semantic search request:
 ```bash
 curl -X POST http://localhost:8080/api/search/semantic \
   -H "Content-Type: application/json" \
-  -d '{"query":"How do I rollback the payment service?","topK":5}'
+  -d '{"query":"How do I rollback the payment service?","categoryId":"<category-uuid>","topK":5}'
 ```
 
 An example document payload is available at [docs/example-rag-document.json](docs/example-rag-document.json).

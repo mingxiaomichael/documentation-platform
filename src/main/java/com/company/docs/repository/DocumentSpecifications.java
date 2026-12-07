@@ -2,7 +2,7 @@ package com.company.docs.repository;
 
 import com.company.docs.entity.Document;
 import com.company.docs.entity.DocumentStatus;
-import com.company.docs.entity.DocumentType;
+import java.util.UUID;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.util.StringUtils;
 
@@ -13,13 +13,15 @@ public final class DocumentSpecifications {
 
     public static Specification<Document> matchesSearch(
             String keyword,
-            DocumentType docType,
+            UUID spaceId,
+            UUID categoryId,
             DocumentStatus status,
             String author
     ) {
         return Specification
                 .where(keywordContains(keyword))
-                .and(hasDocType(docType))
+                .and(inSpace(spaceId))
+                .and(inCategory(categoryId))
                 .and(hasStatus(status))
                 .and(hasAuthor(author));
     }
@@ -37,9 +39,16 @@ public final class DocumentSpecifications {
         };
     }
 
-    private static Specification<Document> hasDocType(DocumentType docType) {
+    private static Specification<Document> inSpace(UUID spaceId) {
         return (root, query, criteriaBuilder) ->
-                docType == null ? criteriaBuilder.conjunction() : criteriaBuilder.equal(root.get("docType"), docType);
+                spaceId == null
+                        ? criteriaBuilder.conjunction()
+                        : criteriaBuilder.equal(root.get("category").get("space").get("id"), spaceId);
+    }
+
+    private static Specification<Document> inCategory(UUID categoryId) {
+        return (root, query, criteriaBuilder) ->
+                categoryId == null ? criteriaBuilder.conjunction() : criteriaBuilder.equal(root.get("category").get("id"), categoryId);
     }
 
     private static Specification<Document> hasStatus(DocumentStatus status) {

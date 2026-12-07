@@ -3,13 +3,15 @@ package com.company.docs.service;
 import com.company.docs.dto.CreateDocumentRequest;
 import com.company.docs.dto.DocumentResponse;
 import com.company.docs.dto.UpdateDocumentRequest;
+import com.company.docs.entity.Category;
 import com.company.docs.entity.Document;
 import com.company.docs.entity.DocumentStatus;
-import com.company.docs.entity.DocumentType;
 import com.company.docs.exception.DocumentNotFoundException;
 import com.company.docs.exception.InvalidPaginationException;
 import com.company.docs.exception.InvalidSearchCriteriaException;
+import com.company.docs.exception.ResourceNotFoundException;
 import com.company.docs.mapper.DocumentMapper;
+import com.company.docs.repository.CategoryRepository;
 import com.company.docs.repository.DocumentRepository;
 import com.company.docs.repository.DocumentSpecifications;
 import com.company.docs.search.service.DocumentChunkService;
@@ -29,22 +31,26 @@ public class DocumentService {
     private static final Sort DEFAULT_SORT = Sort.by(Sort.Direction.DESC, "createdAt");
 
     private final DocumentRepository documentRepository;
+    private final CategoryRepository categoryRepository;
     private final DocumentMapper documentMapper;
     private final DocumentChunkService documentChunkService;
 
     public DocumentService(
             DocumentRepository documentRepository,
+            CategoryRepository categoryRepository,
             DocumentMapper documentMapper,
             DocumentChunkService documentChunkService
     ) {
         this.documentRepository = documentRepository;
+        this.categoryRepository = categoryRepository;
         this.documentMapper = documentMapper;
         this.documentChunkService = documentChunkService;
     }
 
     @Transactional
     public UUID createDocument(CreateDocumentRequest request) {
-        Document saved = documentRepository.save(documentMapper.toEntity(request));
+        Category category = findCategory(request.categoryId());
+        Document saved = documentRepository.save(documentMapper.toEntity(request, category));
         documentChunkService.rebuildChunks(saved.getId());
         return saved.getId();
     }
@@ -56,7 +62,8 @@ public class DocumentService {
     @Transactional
     public DocumentResponse updateDocument(UUID id, UpdateDocumentRequest request) {
         Document document = findDocument(id);
-        documentMapper.updateEntity(document, request);
+        Category category = findCategory(request.categoryId());
+        documentMapper.updateEntity(document, request, category);
         Document saved = documentRepository.saveAndFlush(document);
         documentChunkService.rebuildChunks(saved.getId());
         return documentMapper.toResponse(saved);
@@ -76,7 +83,8 @@ public class DocumentService {
 
     public Page<DocumentResponse> searchDocuments(
             String keyword,
-            DocumentType docType,
+            UUID spaceId,
+            UUID categoryId,
             DocumentStatus status,
             String author,
             int page,
@@ -85,7 +93,7 @@ public class DocumentService {
         validatePagination(page, size);
         validateSearchCriteria(keyword, author);
         Page<Document> documents = documentRepository.findAll(
-                DocumentSpecifications.matchesSearch(keyword, docType, status, author),
+                DocumentSpecifications.matchesSearch(keyword, spaceId, categoryId, status, author),
                 toPageable(page, size)
         );
         return documents.map(documentMapper::toResponse);
@@ -93,6 +101,10 @@ public class DocumentService {
 
     private Document findDocument(UUID id) {
         return documentRepository.findById(id).orElseThrow(() -> new DocumentNotFoundException(id));
+    }
+
+    private Category findCategory(UUID id) {
+        return categoryRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("CATEGORY", id));
     }
 
     private Pageable toPageable(int page, int size) {
