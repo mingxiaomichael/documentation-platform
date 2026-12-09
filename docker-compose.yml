@@ -1,7 +1,9 @@
+name: internal-docs-ai-search
+
 services:
   postgres:
     image: pgvector/pgvector:pg16
-    container_name: documentation-platform-postgres
+    container_name: internal-docs-ai-search-postgres
     environment:
       POSTGRES_DB: ${POSTGRES_DB}
       POSTGRES_USER: ${POSTGRES_USER}
@@ -21,7 +23,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: documentation-platform-app
+    container_name: internal-docs-ai-search-app
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB}
       SPRING_DATASOURCE_USERNAME: ${SPRING_DATASOURCE_USERNAME}
